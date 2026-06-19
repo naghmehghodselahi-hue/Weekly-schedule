@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامه هفتگی من</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Vazirmatn',sans-serif;
+    background:#F5ECE0;
+    color:#1C2E3A;
+    min-height:100vh;
+    padding:2rem 1rem;
+  }
+  .container{max-width:1100px;margin:0 auto}
+  header{text-align:center;margin-bottom:2rem}
+  header h1{font-size:26px;font-weight:700;color:#1C2E3A;margin-bottom:6px}
+  header p{font-size:13px;color:#5a6a74}
+  .toolbar{display:flex;justify-content:center;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap}
+  .btn-reset{
+    background:#E8664E;color:#fff;border:none;
+    padding:10px 24px;border-radius:10px;
+    font-family:'Vazirmatn',sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;transition:background 0.2s;
+  }
+  .btn-reset:hover{background:#c94f38}
+  .week-label{
+    background:#1C2E3A;color:#F5ECE0;
+    padding:10px 20px;border-radius:10px;
+    font-size:13px;font-weight:500;
+    display:flex;align-items:center;gap:8px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:10px;
+  }
+  .day{
+    background:#fff;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 1px 4px rgba(28,46,58,0.08);
+  }
+  .day-head{
+    padding:10px 8px;
+    text-align:center;
+    font-size:13px;
+    font-weight:700;
+  }
+  .day-head .sub{font-size:10px;font-weight:400;opacity:0.85;display:block;margin-top:2px}
+  .head-office{background:#1C2E3A;color:#F5ECE0}
+  .head-home{background:#1C8C8C;color:#fff}
+  .head-weekend{background:#E8664E;color:#fff}
+  .blocks{padding:8px;display:flex;flex-direction:column;gap:6px}
+  .block{
+    border-radius:8px;
+    padding:7px 8px;
+    font-size:11px;
+    line-height:1.45;
+    cursor:pointer;
+    user-select:none;
+    border:1px solid transparent;
+    position:relative;
+    transition:opacity 0.2s,transform 0.1s;
+  }
+  .block:hover{transform:scale(1.02)}
+  .block .time{font-size:9px;opacity:0.7;display:block;margin-bottom:2px}
+  .block .label{font-weight:500}
+  .block.done{opacity:0.38}
+  .block.done::after{
+    content:'✓';
+    position:absolute;
+    left:6px;top:50%;transform:translateY(-50%);
+    font-size:14px;font-weight:700;
+    color:inherit;
+  }
+  .b-work{background:#E6F1FB;color:#0C447C;border-color:#B5D4F4}
+  .b-ai{background:#E1F5EE;color:#085041;border-color:#9FE1CB}
+  .b-content{background:#FAEEDA;color:#633806;border-color:#FAC775}
+  .b-cook{background:#FBEAF0;color:#72243E;border-color:#F4C0D1}
+  .b-family{background:#FAECE7;color:#712B13;border-color:#F5C4B3}
+  .b-life{background:#F1EFE8;color:#444441;border-color:#D3D1C7}
+  .b-rest{background:#EEEDFE;color:#3C3489;border-color:#CECBF6}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:10px;
+    justify-content:center;margin-top:1.5rem;
+  }
+  .leg{display:flex;align-items:center;gap:6px;font-size:11px;color:#5a6a74}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .note{
+    text-align:center;margin-top:1.2rem;
+    font-size:12px;color:#7a8a94;
+    line-height:1.7;
+  }
+  @media(max-width:780px){
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media(max-width:480px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media print{
+    body{background:#fff;padding:0.5rem}
+    .toolbar{display:none}
+    .block.done{opacity:1}
+    .block.done::after{content:''}
+    .day{box-shadow:none;border:1px solid #ddd}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>📅 برنامه هفتگی من</h1>
+    <p>برای تیک زدن روی هر بلوک کلیک کن</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="week-label" id="weekLabel">📆 هفته جاری</div>
+    <button class="btn-reset" onclick="resetWeek()">🔄 ریست هفته</button>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <!-- دوشنبه -->
+    <div class="day">
+      <div class="day-head head-office">دوشنبه<span class="sub">آفیس</span></div>
+      <div class="blocks">
+        <div class="block b-life" data-id="mon-1"><span class="time">7:00 – 8:30</span><span class="label">صبح بچه</span></div>
+        <div class="block b-work" data-id="mon-2"><span class="time">8:30 – 4:00</span><span class="label">کار اداری</span></div>
+        <div class="block b-life" data-id="mon-3"><span class="time">4:00 – 5:00</span><span class="label">تحویل بچه</span></div>
+        <div class="block b-family" data-id="mon-4"><span class="time">5:00 – 8:30</span><span class="label">بچه + خونه</span></div>
+      </div>
+    </div>
+
+    <!-- سه‌شنبه -->
+    <div class="day">
+      <div class="day-head head-home">سه‌شنبه<span class="sub">خانه | AI</span></div>
+      <div class="blocks">
+        <div class="block b-life" data-id="tue-1"><span class="time">7:00 – 8:30</span><span class="label">صبح بچه</span></div>
+        <div class="block b-work" data-id="tue-2"><span class="time">8:30 – 10:30</span><span class="label">کار اداری</span></div>
+        <div class="block b-ai" data-id="tue-3"><span class="time">10:30 – 12:30</span><span class="label">دوره AI</span></div>
+        <div class="block b-life" data-id="tue-4"><span class="time">12:30 – 1:15</span><span class="label">ناهار + پیاده‌روی</span></div>
+        <div class="block b-ai" data-id="tue-5"><span class="time">1:15 – 3:00</span><span class="label">دوره AI ادامه</span></div>
+        <div class="block b-cook" data-id="tue-6"><span class="time">3:00 – 4:30</span><span class="label">آشپزی</span></div>
+        <div class="block b-life" data-id="tue-7"><span class="time">4:30 – 5:00</span><span class="label">تحویل بچه</span></div>
+        <div class="block b-family" data-id="tue-8"><span class="time">5:00 – 8:30</span><span class="label">بچه + خونه</span></div>
+      </div>
+    </div>
+
+    <!-- چهارشنبه -->
+    <div class="day">
+      <div class="day-head head-office">چهارشنبه<span class="sub">آفیس</span></div>
+      <div class="blocks">
+        <div class="block b-life" data-id="wed-1"><span class="time">7:00 – 8:30</span><span class="label">صبح بچه</span></div>
+        <div class="block b-work" data-id="wed-2"><span class="time">8:30 – 4:00</span><span class="label">کار اداری</span></div>
+        <div class="block b-ai" data-id="wed-3"><span class="time">وقت آزاد در آفیس</span><span class="label">دوره AI یا محتوا</span></div>
+        <div class="block b-life" data-id="wed-4"><span class="time">4:00 – 5:00</span><span class="label">تحویل بچه</span></div>
+        <div class="block b-family" data-id="wed-5"><span class="time">5:00 – 8:30</span><span class="label">بچه + خونه</span></div>
+      </div>
+    </div>
+
+    <!-- پنج‌شنبه -->
+    <div class="day">
+      <div class="day-head head-home">پنج‌شنبه<span class="sub">خانه | محتوا</span></div>
+      <div class="blocks">
+        <div class="block b-life" data-id="thu-1"><span class="time">7:00 – 8:30</span><span class="label">صبح بچه</span></div>
+        <div class="block b-work" data-id="thu-2"><span class="time">8:30 – 10:30</span><span class="label">کار اداری</span></div>
+        <div class="block b-content" data-id="thu-3"><span class="time">10:30 – 12:30</span><span class="label">تولید دسته‌ای محتوا</span></div>
+        <div class="block b-life" data-id="thu-4"><span class="time">12:30 – 1:15</span><span class="label">ناهار + پیاده‌روی</span></div>
+        <div class="block b-content" data-id="thu-5"><span class="time">1:15 – 3:00</span><span class="label">ادیت + آماده‌سازی پست‌ها</span></div>
+        <div class="block b-cook" data-id="thu-6"><span class="time">3:00 – 4:30</span><span class="label">آشپزی</span></div>
+        <div class="block b-life" data-id="thu-7"><span class="time">4:30 – 5:00</span><span class="label">تحویل بچه</span></div>
+        <div class="block b-family" data-id="thu-8"><span class="time">5:00 – 8:30</span><span class="label">بچه + خونه</span></div>
+      </div>
+    </div>
+
+    <!-- جمعه -->
+    <div class="day">
+      <div class="day-head head-home">جمعه<span class="sub">خانه | نفس</span></div>
+      <div class="blocks">
+        <div class="block b-life" data-id="fri-1"><span class="time">7:00 – 8:30</span><span class="label">صبح بچه</span></div>
+        <div class="block b-work" data-id="fri-2"><span class="time">8:30 – 10:00</span><span class="label">کار اداری</span></div>
+        <div class="block b-ai" data-id="fri-3"><span class="time">10:00 – 12:00</span><span class="label">دوره AI</span></div>
+        <div class="block b-life" data-id="fri-4"><span class="time">12:00 – 1:15</span><span class="label">ناهار + پیاده‌روی</span></div>
+        <div class="block b-ai" data-id="fri-5"><span class="time">1:15 – 3:00</span><span class="label">دوره AI یا استراحت</span></div>
+        <div class="block b-rest" data-id="fri-6"><span class="time">3:00 – 4:30</span><span class="label">استراحت</span></div>
+        <div class="block b-life" data-id="fri-7"><span class="time">4:30 – 5:00</span><span class="label">تحویل بچه</span></div>
+        <div class="block b-family" data-id="fri-8"><span class="time">5:00 – 8:30</span><span class="label">بچه + خونه</span></div>
+      </div>
+    </div>
+
+    <!-- شنبه -->
+    <div class="day">
+      <div class="day-head head-weekend">شنبه<span class="sub">خانواده</span></div>
+      <div class="blocks">
+        <div class="block b-family" data-id="sat-1"><span class="time">Morning</span><span class="label">خانواده</span></div>
+        <div class="block b-ai" data-id="sat-2"><span class="time">وقت کمک همسر</span><span class="label">دوره AI یا محتوا</span></div>
+        <div class="block b-cook" data-id="sat-3"><span class="time">Afternoon</span><span class="label">آشپزی هفته</span></div>
+        <div class="block b-family" data-id="sat-4"><span class="time">Evening</span><span class="label">خانواده</span></div>
+      </div>
+    </div>
+
+    <!-- یکشنبه -->
+    <div class="day">
+      <div class="day-head head-weekend">یکشنبه<span class="sub">ریست</span></div>
+      <div class="blocks">
+        <div class="block b-family" data-id="sun-1"><span class="time">Morning</span><span class="label">خانواده</span></div>
+        <div class="block b-content" data-id="sun-2"><span class="time">Afternoon</span><span class="label">Schedule پست‌های هفته</span></div>
+        <div class="block b-rest" data-id="sun-3"><span class="time">Afternoon</span><span class="label">نگاهی به دوره</span></div>
+        <div class="block b-life" data-id="sun-4"><span class="time">Evening</span><span class="label">لیست هفته بعد</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="dot" style="background:#378ADD"></div>کار اداری</div>
+    <div class="leg"><div class="dot" style="background:#1D9E75"></div>دوره AI</div>
+    <div class="leg"><div class="dot" style="background:#EF9F27"></div>محتوا</div>
+    <div class="leg"><div class="dot" style="background:#D4537E"></div>آشپزی</div>
+    <div class="leg"><div class="dot" style="background:#D85A30"></div>خانواده</div>
+    <div class="leg"><div class="dot" style="background:#888780"></div>زندگی روزانه</div>
+    <div class="leg"><div class="dot" style="background:#7F77DD"></div>استراحت</div>
+  </div>
+
+  <p class="note">اگه یه هفته برنامه به هم خورد، شکست نخوردی — داری زندگی می‌کنی 🌱</p>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'naghmeh-schedule';
+
+function getWeekLabel() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(now);
+  monday.setDate(diff);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('en-AU', {day:'numeric', month:'short'});
+  return '📆 ' + fmt(monday) + ' – ' + fmt(sunday);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e) { return {}; }
+}
+
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function applyState(state) {
+  document.querySelectorAll('.block').forEach(el => {
+    const id = el.dataset.id;
+    if (state[id]) el.classList.add('done');
+    else el.classList.remove('done');
+  });
+}
+
+function resetWeek() {
+  if (confirm('مطمئنی؟ همه تیک‌های این هفته پاک میشن.')) {
+    saveState({});
+    applyState({});
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('weekLabel').textContent = getWeekLabel();
+  const state = loadState();
+  applyState(state);
+  document.querySelectorAll('.block').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.id;
+      const s = loadState();
+      if (s[id]) delete s[id];
+      else s[id] = true;
+      saveState(s);
+      applyState(s);
+    });
+  });
+});
+</script>
+</body>
+</html>
